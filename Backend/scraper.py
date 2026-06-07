@@ -14,7 +14,7 @@ def scrape_website(url):
 
     try:
         response = requests.get(
-            url,
+            url=url,
             headers=headers,
             timeout=10
         )
@@ -23,53 +23,99 @@ def scrape_website(url):
 
         if response.status_code != 200:
             print("Failed to fetch page")
-            return
+            return None
 
-        soup = BeautifulSoup(response.content, "html.parser")
+        soup = BeautifulSoup(
+            response.content,
+            "html.parser"
+        )
 
         # Product Name
-        title_tag = soup.find("span", id="productTitle")
+        title_tag = soup.find(
+            "span",
+            id="productTitle"
+        )
 
         if not title_tag:
-            title_tag = soup.find("meta", attrs={"name": "title"})
+            title_tag = soup.find(
+                "meta",
+                attrs={"name": "title"}
+            )
 
         product_name = None
 
         if title_tag:
             if title_tag.name == "meta":
-                product_name = title_tag.get("content", "").replace(
-                    " : Amazon.in: Sports, Fitness & Outdoors", ""
+                product_name = title_tag.get(
+                    "content",
+                    ""
                 )
             else:
-                product_name = title_tag.get_text(strip=True)
+                product_name = title_tag.get_text(
+                    strip=True
+                )
 
         # Price
-        price_tag = soup.find("span", class_="a-price-whole")
-        price = price_tag.get_text(strip=True) if price_tag else None
+        price_tag = soup.find(
+            "span",
+            class_="a-price-whole"
+        )
+
+        price = None
+
+        if price_tag:
+            price = (
+                price_tag
+                .get_text(strip=True)
+                .replace(",", "")
+            )
 
         # Image URL
         image_tag = soup.find(
             "img",
-            class_="media-block-image-tag"
+            id="landingImage"
         )
 
         if not image_tag:
-            image_tag = soup.find("img", id="landingImage")
+            image_tag = soup.find(
+                "img",
+                class_="media-block-image-tag"
+            )
 
-        image_url = image_tag.get("src") if image_tag else None
+        image_url = (
+            image_tag.get("src")
+            if image_tag
+            else None
+        )
 
         product = {
             "name": product_name,
             "price": price,
-            "image_url": image_url
+            "image_url": image_url,
+            "url": url
         }
 
-        print("\nProduct Details:")
-        print(product)
+        return product
 
     except Exception as e:
         print(f"Error: {e}")
+        return None
 
 
 if __name__ == "__main__":
-    scrape_website()
+
+    product_url = input(
+        "Enter Product URL: "
+    ).strip()
+
+    product = scrape_website(
+        product_url
+    )
+
+    if product:
+        print("\nProduct Details:")
+        print(product)
+    else:
+        print(
+            "\nUnable to fetch product details."
+        )
