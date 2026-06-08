@@ -97,26 +97,28 @@ export default function AddProductModal({ onClose, onSave, loading }) {
             />
             {error.url && <span className={styles.errorMsg}>{error.url}</span>}
           </div>
-        </div>
-        <div className={styles.footerWrapper}>
+
+          {/* MOVED: Placed apiError inside the body so it aligns with the fields */}
           {apiError && <div className={styles.apiError}>{apiError}</div>}
-          <div className={styles.footer}>
-            <button
-              className={styles.cancelBtn}
-              onClick={onClose}
-              disabled={loading}
-            >
-              Cancel
-            </button>
-            <button
-              className={styles.saveBtn}
-              onClick={handleSave}
-              disabled={loading}
-            >
-              {loading && <span className={styles.spinner} />}
-              {loading ? "Scraping Product..." : "Save Product"}
-            </button>
-          </div>
+        </div>
+
+        {/* Removed footerWrapper, keeping just the footer */}
+        <div className={styles.footer}>
+          <button
+            className={styles.cancelBtn}
+            onClick={onClose}
+            disabled={loading}
+          >
+            Cancel
+          </button>
+          <button
+            className={styles.saveBtn}
+            onClick={handleSave}
+            disabled={loading}
+          >
+            {loading && <span className={styles.spinner} />}
+            {loading ? "Scraping Product..." : "Save Product"}
+          </button>
         </div>
       </div>
     </div>
