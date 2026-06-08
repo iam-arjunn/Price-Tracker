@@ -1,35 +1,36 @@
-import Login from "./pages/Login";
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { AuthProvider } from './hooks/useAuth'
+import ProtectedRoute from './components/ProtectedRoute'
+import Login from './pages/Login'
+import Dashboard from './pages/Dashboard'
+import ProductDetails from './pages/ProductDetails'
 
-function App() {
-
-    const isLoggedIn =
-        localStorage.getItem(
-            "isLoggedIn"
-        );
-
-    if (!isLoggedIn) {
-        return <Login />;
-    }
-
-    return (
-        <div>
-            <h1>
-                Price Tracker Dashboard
-            </h1>
-
-            <button
-                onClick={() => {
-                    localStorage.removeItem(
-                        "isLoggedIn"
-                    );
-
-                    window.location.reload();
-                }}
-            >
-                Logout
-            </button>
-        </div>
-    );
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/login" element={<Login />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/product/:productId"
+            element={
+              <ProtectedRoute>
+                <ProductDetails />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  )
 }
-
-export default App;
