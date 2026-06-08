@@ -1,10 +1,12 @@
-from fastapi import FastAPI
+from fastapi import FastAPI,  HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from product_manager import load_products
 from scraper import scrape_website
 from product_manager import add_product
 from update_prices import update_all_prices
+import pandas as pd
+import os
 
 
 app = FastAPI(
@@ -35,9 +37,92 @@ def get_products():
 
     products = load_products()
 
+    enriched_products = []
+
+    for product in products:
+
+        history_file = f"data/history/Product_{product['id']}.csv"
+
+        current_price = None
+        lowest_price = None
+        highest_price = None
+        last_updated = None
+
+        if os.path.exists(history_file):
+
+            df = pd.read_csv(history_file)
+
+            if not df.empty:
+
+                prices = df["price"]
+
+                current_price = float(df.iloc[-1]["price"])
+                lowest_price = float(prices.min())
+                highest_price = float(prices.max())
+                last_updated = df.iloc[-1]["date"]
+
+        enriched_products.append({
+            **product,
+            "currentPrice": current_price,
+            "lowestPrice": lowest_price,
+            "highestPrice": highest_price,
+            "lastUpdated": last_updated
+        })
+
     return {
-        "count": len(products),
-        "products": products
+        "count": len(enriched_products),
+        "products": enriched_products
+    }
+
+@app.get("/products/{product_id}")
+def get_product(product_id: str):
+
+    products = load_products()
+
+    product = next(
+        (
+            p
+            for p in products
+            if p["id"] == product_id
+        ),
+        None
+    )
+
+    if not product:
+        raise HTTPException(
+            status_code=404,
+            detail="Product not found"
+        )
+
+    history_file = (
+        f"data/history/Product_{product_id}.csv"
+    )
+
+    price_history = []
+
+    current_price = None
+
+    if os.path.exists(history_file):
+
+        df = pd.read_csv(history_file)
+
+        price_history = [
+            {
+                "price": float(row["price"]),
+                "date": row["date"]
+            }
+            for _, row in df.iterrows()
+        ]
+
+        if not df.empty:
+            current_price = float(
+                df.iloc[-1]["price"]
+            )
+
+    return {
+        **product,
+        "currentPrice": current_price,
+        "priceHistory": price_history
     }
 
 
@@ -76,3 +161,4 @@ def update_prices():
         "success": True,
         "message": "Prices updated successfully"
     }
+

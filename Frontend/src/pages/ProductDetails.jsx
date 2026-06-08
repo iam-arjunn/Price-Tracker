@@ -119,7 +119,7 @@ export default function ProductDetails() {
           {/* Product info card */}
           <div className={styles.infoCard}>
             <div className={styles.productImage}>
-              <img src={product.imageUrl} alt={product.nickname} />
+              <img src={product.image_url} alt={product.nickname} />
             </div>
             <div className={styles.productMeta}>
               <h2 className={styles.productName}>{product.name}</h2>

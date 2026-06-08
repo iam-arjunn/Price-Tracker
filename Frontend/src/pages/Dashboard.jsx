@@ -1,41 +1,50 @@
-import { useState, useEffect, useMemo } from 'react'
-import Navbar from '../components/Navbar'
-import ProductCard from '../components/ProductCard'
-import StatsCard from '../components/StatsCard'
-import AddProductModal from '../components/AddProductModal'
-import { fetchProducts, addProduct } from '../services/api'
-import styles from './Dashboard.module.css'
+import { useState, useEffect, useMemo } from "react";
+import Navbar from "../components/Navbar";
+import ProductCard from "../components/ProductCard";
+import StatsCard from "../components/StatsCard";
+import AddProductModal from "../components/AddProductModal";
+import { fetchProducts, addProduct } from "../services/api";
+import styles from "./Dashboard.module.css";
 
 const fmt = (n) =>
   n != null
-    ? new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD'
+    ? new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
       }).format(n)
-    : '--'
+    : "--";
 
 export default function Dashboard() {
-  const [products, setProducts] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState('')
-  const [showModal, setShowModal] = useState(false)
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
-    fetchProducts().then((data) => {
-      setProducts(data)
-      setLoading(false)
-    })
-  }, [])
+    async function loadProducts() {
+      try {
+        const data = await fetchProducts();
+
+        setProducts(data.products || []);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadProducts();
+  }, []);
 
   const filtered = useMemo(
     () =>
       products.filter(
         (p) =>
           p.nickname.toLowerCase().includes(search.toLowerCase()) ||
-          p.name?.toLowerCase().includes(search.toLowerCase())
+          p.name?.toLowerCase().includes(search.toLowerCase()),
       ),
-    [products, search]
-  )
+    [products, search],
+  );
 
   const stats = useMemo(() => {
     if (!products.length) {
@@ -43,41 +52,37 @@ export default function Dashboard() {
         total: 0,
         lowest: null,
         highest: null,
-        updated: '--'
-      }
+        updated: "--",
+      };
     }
 
     const allCurrentPrices = products
       .map((p) => p.currentPrice)
-      .filter(Boolean)
+      .filter(Boolean);
 
     const allHistoryDates = products
-      .flatMap((p) => p.priceHistory?.map((h) => h.date) || [])
+      .map((p) => p.lastUpdated)
+      .filter(Boolean)
       .sort()
-      .reverse()
+      .reverse();
 
     return {
       total: products.length,
-      lowest: allCurrentPrices.length
-        ? Math.min(...allCurrentPrices)
-        : null,
-      highest: allCurrentPrices.length
-        ? Math.max(...allCurrentPrices)
-        : null,
-      updated: allHistoryDates[0] || '--'
-    }
-  }, [products])
+      lowest: allCurrentPrices.length ? Math.min(...allCurrentPrices) : null,
+      highest: allCurrentPrices.length ? Math.max(...allCurrentPrices) : null,
+      updated: allHistoryDates[0] || "--",
+    };
+  }, [products]);
 
   const handleAddProduct = async (nickname, url) => {
-    const newProduct = await addProduct(nickname, url)
+    await addProduct(nickname, url);
 
-    setProducts((prev) => [
-      newProduct,
-      ...prev
-    ])
+    const data = await fetchProducts();
 
-    setShowModal(false)
-  }
+    setProducts(data.products || []);
+
+    setShowModal(false);
+  };
 
   return (
     <div className={styles.page}>
@@ -88,9 +93,7 @@ export default function Dashboard() {
           {/* Page header */}
           <div className={styles.pageHeader}>
             <div>
-              <h1 className={styles.pageTitle}>
-                Tracked Products
-              </h1>
+              <h1 className={styles.pageTitle}>Tracked Products</h1>
 
               <p className={styles.pageSubtitle}>
                 Monitor prices across your wishlist
@@ -113,7 +116,6 @@ export default function Dashboard() {
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
-
               Add Product
             </button>
           </div>
@@ -217,15 +219,13 @@ export default function Dashboard() {
                 type="search"
                 placeholder="Search products..."
                 value={search}
-                onChange={(e) =>
-                  setSearch(e.target.value)
-                }
+                onChange={(e) => setSearch(e.target.value)}
               />
 
               {search && (
                 <button
                   className={styles.clearSearch}
-                  onClick={() => setSearch('')}
+                  onClick={() => setSearch("")}
                   aria-label="Clear search"
                 >
                   <svg
@@ -245,7 +245,7 @@ export default function Dashboard() {
 
             <span className={styles.resultCount}>
               {filtered.length} product
-              {filtered.length !== 1 ? 's' : ''}
+              {filtered.length !== 1 ? "s" : ""}
             </span>
           </div>
 
@@ -274,7 +274,7 @@ export default function Dashboard() {
               {search && (
                 <button
                   className={styles.clearBtn}
-                  onClick={() => setSearch('')}
+                  onClick={() => setSearch("")}
                 >
                   Clear search
                 </button>
@@ -283,10 +283,7 @@ export default function Dashboard() {
           ) : (
             <div className={styles.grid}>
               {filtered.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                />
+                <ProductCard key={product.id} product={product} />
               ))}
             </div>
           )}
@@ -300,5 +297,5 @@ export default function Dashboard() {
         />
       )}
     </div>
-  )
+  );
 }

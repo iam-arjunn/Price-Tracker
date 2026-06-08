@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import logo from '../assets/logo.svg'
@@ -13,6 +13,12 @@ export default function Login() {
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
   const [showPass, setShowPass] = useState(false)
+
+  useEffect(() => {
+  if (isAuthenticated) {
+    navigate("/dashboard", { replace: true });
+  }
+}, [isAuthenticated, navigate]);
 
   if (isAuthenticated) {
     navigate('/dashboard', { replace: true })
