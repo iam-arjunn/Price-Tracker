@@ -74,13 +74,12 @@ export default function Dashboard() {
     };
   }, [products]);
 
-  const handleAddProduct = async (nickname, url) => {
-    await addProduct(nickname, url);
+  const handleAddProduct = async (productData) => {
+    await addProduct(productData);
 
     const data = await fetchProducts();
 
     setProducts(data.products || []);
-
     setShowModal(false);
   };
 

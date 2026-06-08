@@ -1,6 +1,6 @@
 from fastapi import FastAPI,  HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-
+from pydantic import BaseModel
 from product_manager import load_products
 from scraper import scrape_website
 from product_manager import add_product
@@ -9,9 +9,15 @@ import pandas as pd
 import os
 
 
+
+
 app = FastAPI(
     title="Price Tracker API"
 )
+
+class ProductCreate(BaseModel):
+    nickname: str
+    url: str
 
 
 # React Frontend Access
@@ -127,22 +133,18 @@ def get_product(product_id: str):
 
 
 @app.post("/products")
-def create_product(
-    url: str,
-    nickname: str
-):
+def create_product(data: ProductCreate):
 
-    product = scrape_website(url)
+    product = scrape_website(data.url)
 
     if not product:
-
         return {
             "success": False,
             "message": "Unable to scrape product"
         }
 
     saved_product = add_product(
-        nickname=nickname,
+        nickname=data.nickname,
         product=product
     )
 
@@ -150,7 +152,6 @@ def create_product(
         "success": True,
         "product": saved_product
     }
-
 
 @app.post("/update-prices")
 def update_prices():

@@ -12,24 +12,17 @@ export async function fetchProducts() {
   return response.json();
 }
 
-export async function addProduct(nickname, url) {
+export async function addProduct(productData) {
   const response = await fetch(
     `${API_URL}/products`,
     {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        nickname,
-        url
-      })
+      body: JSON.stringify(productData),
     }
   );
-
-  if (!response.ok) {
-    throw new Error("Failed to add product");
-  }
 
   return response.json();
 }
