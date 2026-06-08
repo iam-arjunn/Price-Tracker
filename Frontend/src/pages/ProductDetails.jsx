@@ -8,6 +8,7 @@ import { fetchProductById } from "../services/api";
 import { computeStats } from "../data/mockData";
 import styles from "./ProductDetails.module.css";
 import { deleteProduct } from "../services/api";
+import DeleteConfirmModal from "../components/DeleteConfirmModal";
 
 const fmt = (n) =>
   n !== null
@@ -28,6 +29,8 @@ export default function ProductDetails() {
   const [sortDir, setSortDir] = useState("desc");
   const [page, setPage] = useState(1);
   const navigate = useNavigate();
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -84,18 +87,19 @@ export default function ProductDetails() {
   };
 
   const handleDelete = async () => {
-    const confirmed = window.confirm(`Delete ${product.nickname}?`);
+  try {
+    setDeleting(true);
 
-    if (!confirmed) return;
+    await deleteProduct(product.id);
 
-    try {
-      await deleteProduct(product.id);
+    navigate("/dashboard");
 
-      navigate("/dashboard");
-    } catch (error) {
-      alert(error.message);
-    }
-  };
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    setDeleting(false);
+  }
+};
 
   const SortIcon = ({ col }) => {
     if (sortKey !== col) return <span className={styles.sortNeutral}>↕</span>;
@@ -380,13 +384,25 @@ export default function ProductDetails() {
             <div className={styles.actions}>
               <ExportButtons product={product} stats={stats} />
 
-              <button className={styles.deleteBtn} onClick={handleDelete}>
+              <button
+                className={styles.deleteBtn}
+                onClick={() => setShowDeleteModal(true)}
+              >
                 Delete Product
               </button>
             </div>
           </section>
         </div>
-      </main>
+            </main>
+
+      {showDeleteModal && (
+        <DeleteConfirmModal
+          productName={product.nickname}
+          loading={deleting}
+          onCancel={() => setShowDeleteModal(false)}
+          onConfirm={handleDelete}
+        />
+      )}
     </div>
   );
 }
