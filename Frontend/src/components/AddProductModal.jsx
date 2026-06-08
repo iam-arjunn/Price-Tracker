@@ -5,6 +5,7 @@ export default function AddProductModal({ onClose, onSave, loading }) {
   const [nickname, setNickname] = useState("");
   const [url, setUrl] = useState("");
   const [error, setError] = useState({});
+  const [apiError, setApiError] = useState("");
 
   const validate = () => {
     const newError = {};
@@ -23,10 +24,16 @@ export default function AddProductModal({ onClose, onSave, loading }) {
       return;
     }
 
-    await onSave({
-      nickname: nickname.trim(),
-      url: url.trim(),
-    });
+    try {
+      setApiError("");
+
+      await onSave({
+        nickname: nickname.trim(),
+        url: url.trim(),
+      });
+    } catch (error) {
+      setApiError(error.response?.data?.detail || "Unable to add product");
+    }
   };
 
   const handleBackdrop = (e) => {
@@ -91,23 +98,25 @@ export default function AddProductModal({ onClose, onSave, loading }) {
             {error.url && <span className={styles.errorMsg}>{error.url}</span>}
           </div>
         </div>
-
-        <div className={styles.footer}>
-          <button
-            className={styles.cancelBtn}
-            onClick={onClose}
-            disabled={loading}
-          >
-            Cancel
-          </button>
-          <button
-            className={styles.saveBtn}
-            onClick={handleSave}
-            disabled={loading}
-          >
-            {loading && <span className={styles.spinner} />}
-            {loading ? "Scraping Product..." : "Save Product"}
-          </button>
+        <div className={styles.footerWrapper}>
+          {apiError && <div className={styles.apiError}>{apiError}</div>}
+          <div className={styles.footer}>
+            <button
+              className={styles.cancelBtn}
+              onClick={onClose}
+              disabled={loading}
+            >
+              Cancel
+            </button>
+            <button
+              className={styles.saveBtn}
+              onClick={handleSave}
+              disabled={loading}
+            >
+              {loading && <span className={styles.spinner} />}
+              {loading ? "Scraping Product..." : "Save Product"}
+            </button>
+          </div>
         </div>
       </div>
     </div>

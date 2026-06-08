@@ -135,13 +135,30 @@ def get_product(product_id: str):
 @app.post("/products")
 def create_product(data: ProductCreate):
 
+    products = load_products()
+
+    existing_product = next(
+        (
+            p
+            for p in products
+            if p["url"].strip() == data.url.strip()
+        ),
+        None
+    )
+
+    if existing_product:
+        raise HTTPException(
+            status_code=400,
+            detail="This product is already being tracked."
+        )
+
     product = scrape_website(data.url)
 
     if not product:
-        return {
-            "success": False,
-            "message": "Unable to scrape product"
-        }
+        raise HTTPException(
+            status_code=400,
+            detail="Unable to scrape product"
+        )
 
     saved_product = add_product(
         nickname=data.nickname,

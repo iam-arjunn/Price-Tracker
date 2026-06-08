@@ -162,3 +162,15 @@
     animation: spin 0.7s linear infinite;
     display: inline-block;
 }
+
+.apiError {
+  color: #dc2626;
+  font-size: 14px;
+  margin-bottom: 12px;
+  padding: 10px 10px 10px 14px;
+  border-radius: 6px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  align-items: center;
+  padding: 10px 14px 10px 10px;
+}

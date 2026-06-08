@@ -86,8 +86,7 @@ export default function Dashboard() {
       setProducts(data.products || []);
       setShowModal(false);
     } catch (error) {
-      console.error(error);
-      alert("Failed to add product");
+      throw error;
     } finally {
       setAddingProduct(false);
     }

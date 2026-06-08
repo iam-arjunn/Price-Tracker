@@ -24,9 +24,18 @@ export async function addProduct(productData) {
     }
   );
 
-  return response.json();
-}
+  const data = await response.json();
 
+  if (!response.ok) {
+    throw {
+      response: {
+        data,
+      },
+    };
+  }
+
+  return data;
+}
 export async function fetchProductById(id) {
 
   const response = await fetch(
