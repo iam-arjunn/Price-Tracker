@@ -149,44 +149,6 @@ export default function Dashboard() {
             />
 
             <StatsCard
-              label="Lowest Tracked"
-              value={fmt(stats.lowest)}
-              color="green"
-              icon={
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--success)"
-                  strokeWidth="2"
-                >
-                  <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
-                  <polyline points="17 6 23 6 23 12" />
-                </svg>
-              }
-            />
-
-            <StatsCard
-              label="Highest Tracked"
-              value={fmt(stats.highest)}
-              color="red"
-              icon={
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--danger)"
-                  strokeWidth="2"
-                >
-                  <polyline points="23 18 13.5 8.5 8.5 13.5 1 6" />
-                  <polyline points="17 18 23 18 23 12" />
-                </svg>
-              }
-            />
-
-            <StatsCard
               label="Last Updated"
               value={stats.updated}
               color="amber"
