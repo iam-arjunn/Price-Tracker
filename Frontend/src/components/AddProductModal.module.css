@@ -165,11 +165,13 @@
 
 .apiError {
   color: var(--danger, #dc2626);
-  font-size: 13px; /* Matched size with your input fields */
+  font-size: 13px; 
   background: var(--bg-glass);
-  border: 1px solid var(--danger, #dc2626); /* Highlights the box in red */
+  border: 1px solid var(--danger, #dc2626); 
   border-radius: var(--radius);
   padding: 10px 14px;
   display: flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
 }
