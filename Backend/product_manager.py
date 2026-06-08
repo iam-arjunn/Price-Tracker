@@ -40,10 +40,15 @@ def generate_product_id():
 
     products = load_products()
 
-    next_number = len(products) + 1
+    if not products:
+        return "PT01"
 
-    return f"PT{next_number:02d}"
+    max_id = max(
+        int(product["id"][2:])
+        for product in products
+    )
 
+    return f"PT{max_id + 1:02d}"
 
 def create_product_csv(
     product_id,
@@ -126,15 +131,28 @@ def delete_product(product_id):
 
     products = load_products()
 
-    products = [
+    product_exists = any(
+        p["id"] == product_id
+        for p in products
+    )
+
+    if not product_exists:
+        return False
+
+    updated_products = [
         p
         for p in products
         if p["id"] != product_id
     ]
 
-    with open(PRODUCTS_FILE, "w") as file:
-        json.dump(
-            products,
-            file,
-            indent=4
-        )
+    save_products(updated_products)
+
+    history_file = (
+        HISTORY_DIR /
+        f"Product_{product_id}.csv"
+    )
+
+    if history_file.exists():
+        history_file.unlink()
+
+    return True

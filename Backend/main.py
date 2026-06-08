@@ -180,27 +180,18 @@ def update_prices():
         "message": "Prices updated successfully"
     }
 
+from product_manager import delete_product
+
 @app.delete("/products/{product_id}")
-def delete_product_api(product_id: str):
+def remove_product(product_id: str):
 
-    products = load_products()
+    success = delete_product(product_id)
 
-    product = next(
-        (
-            p
-            for p in products
-            if p["id"] == product_id
-        ),
-        None
-    )
-
-    if not product:
+    if not success:
         raise HTTPException(
             status_code=404,
             detail="Product not found"
         )
-
-    delete_product(product_id)
 
     return {
         "success": True,
