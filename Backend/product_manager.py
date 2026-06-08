@@ -120,3 +120,21 @@ def add_product(
     )
 
     return product_data
+
+
+def delete_product(product_id):
+
+    products = load_products()
+
+    products = [
+        p
+        for p in products
+        if p["id"] != product_id
+    ]
+
+    with open(PRODUCTS_FILE, "w") as file:
+        json.dump(
+            products,
+            file,
+            indent=4
+        )

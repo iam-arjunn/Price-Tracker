@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from product_manager import load_products
 from scraper import scrape_website
-from product_manager import add_product
+from product_manager import add_product, delete_product
 from update_prices import update_all_prices
 import pandas as pd
 import os
@@ -180,3 +180,29 @@ def update_prices():
         "message": "Prices updated successfully"
     }
 
+@app.delete("/products/{product_id}")
+def delete_product_api(product_id: str):
+
+    products = load_products()
+
+    product = next(
+        (
+            p
+            for p in products
+            if p["id"] == product_id
+        ),
+        None
+    )
+
+    if not product:
+        raise HTTPException(
+            status_code=404,
+            detail="Product not found"
+        )
+
+    delete_product(product_id)
+
+    return {
+        "success": True,
+        "message": "Product deleted successfully"
+    }

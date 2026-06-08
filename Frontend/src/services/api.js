@@ -50,3 +50,22 @@ export async function fetchProductById(id) {
 
   return response.json();
 }
+
+export async function deleteProduct(id) {
+  const response = await fetch(
+    `${API_URL}/products/${id}`,
+    {
+      method: "DELETE",
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.detail || "Failed to delete product"
+    );
+  }
+
+  return data;
+}
