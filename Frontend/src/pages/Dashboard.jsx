@@ -17,6 +17,7 @@ const fmt = (n) =>
 export default function Dashboard() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [addingProduct, setAddingProduct] = useState(false);
   const [search, setSearch] = useState("");
   const [showModal, setShowModal] = useState(false);
 
@@ -75,12 +76,21 @@ export default function Dashboard() {
   }, [products]);
 
   const handleAddProduct = async (productData) => {
-    await addProduct(productData);
+    try {
+      setAddingProduct(true);
 
-    const data = await fetchProducts();
+      await addProduct(productData);
 
-    setProducts(data.products || []);
-    setShowModal(false);
+      const data = await fetchProducts();
+
+      setProducts(data.products || []);
+      setShowModal(false);
+    } catch (error) {
+      console.error(error);
+      alert("Failed to add product");
+    } finally {
+      setAddingProduct(false);
+    }
   };
 
   return (
@@ -293,6 +303,7 @@ export default function Dashboard() {
         <AddProductModal
           onClose={() => setShowModal(false)}
           onSave={handleAddProduct}
+          loading={addingProduct}
         />
       )}
     </div>
