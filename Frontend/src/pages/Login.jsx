@@ -1,62 +1,72 @@
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../hooks/useAuth'
-import logo from '../assets/logo.svg'
-import styles from './Login.module.css'
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+import logo from "../assets/logo.svg";
+import styles from "./Login.module.css";
 
 export default function Login() {
-  const { login, isAuthenticated } = useAuth()
-  const navigate = useNavigate()
+  const { login, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
 
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [errors, setErrors] = useState({})
-  const [loading, setLoading] = useState(false)
-  const [showPass, setShowPass] = useState(false)
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [showPass, setShowPass] = useState(false);
 
   useEffect(() => {
-  if (isAuthenticated) {
-    navigate("/dashboard", { replace: true });
-  }
-}, [isAuthenticated, navigate]);
+    if (isAuthenticated) {
+      navigate("/dashboard", { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
 
-  if (isAuthenticated) {
-    navigate('/dashboard', { replace: true })
-    return null
-  }
 
   const validate = () => {
-    const errs = {}
+    const errs = {};
 
     if (!username.trim()) {
-      errs.username = 'Username is required'
+      errs.username = "Username is required";
     }
 
     if (!password) {
-      errs.password = 'Password is required'
+      errs.password = "Password is required";
     }
 
-    return errs
-  }
+    return errs;
+  };
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
 
-    const errs = validate()
+    const errs = validate();
 
     if (Object.keys(errs).length > 0) {
-      setErrors(errs)
-      return
+      setErrors(errs);
+      return;
     }
 
-    setLoading(true)
+    setLoading(true);
 
-    await new Promise((r) => setTimeout(r, 700))
+    await new Promise((r) => setTimeout(r, 700));
 
-    login(username.trim())
+    const validUsername = "Arjun";
+    const validPassword = "Ares2009@007";
 
-    navigate('/dashboard', { replace: true })
-  }
+    if (username.trim() !== validUsername || password !== validPassword) {
+      setErrors({
+        auth: "Invalid username or password",
+      });
+
+      setLoading(false);
+      return;
+    }
+
+    login(validUsername);
+
+    navigate("/dashboard", {
+      replace: true,
+    });
+  };
 
   return (
     <div className={styles.page}>
@@ -78,16 +88,9 @@ export default function Login() {
           </p>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className={styles.form}
-          noValidate
-        >
+        <form onSubmit={handleSubmit} className={styles.form} noValidate>
           <div className={styles.field}>
-            <label
-              className={styles.label}
-              htmlFor="username"
-            >
+            <label className={styles.label} htmlFor="username">
               Username
             </label>
 
@@ -110,7 +113,7 @@ export default function Login() {
               <input
                 id="username"
                 className={`${styles.input} ${
-                  errors.username ? styles.inputError : ''
+                  errors.username ? styles.inputError : ""
                 }`}
                 type="text"
                 placeholder="Enter your username"
@@ -118,27 +121,22 @@ export default function Login() {
                 autoComplete="username"
                 autoFocus
                 onChange={(e) => {
-                  setUsername(e.target.value)
+                  setUsername(e.target.value);
                   setErrors((p) => ({
                     ...p,
-                    username: ''
-                  }))
+                    username: "",
+                  }));
                 }}
               />
             </div>
 
             {errors.username && (
-              <span className={styles.errorMsg}>
-                {errors.username}
-              </span>
+              <span className={styles.errorMsg}>{errors.username}</span>
             )}
           </div>
 
           <div className={styles.field}>
-            <label
-              className={styles.label}
-              htmlFor="password"
-            >
+            <label className={styles.label} htmlFor="password">
               Password
             </label>
 
@@ -154,32 +152,25 @@ export default function Login() {
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                <rect
-                  x="3"
-                  y="11"
-                  width="18"
-                  height="11"
-                  rx="2"
-                  ry="2"
-                />
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
 
               <input
                 id="password"
                 className={`${styles.input} ${
-                  errors.password ? styles.inputError : ''
+                  errors.password ? styles.inputError : ""
                 }`}
-                type={showPass ? 'text' : 'password'}
+                type={showPass ? "text" : "password"}
                 placeholder="Enter your password"
                 value={password}
                 autoComplete="current-password"
                 onChange={(e) => {
-                  setPassword(e.target.value)
+                  setPassword(e.target.value);
                   setErrors((p) => ({
                     ...p,
-                    password: ''
-                  }))
+                    password: "",
+                  }));
                 }}
               />
 
@@ -187,11 +178,7 @@ export default function Login() {
                 type="button"
                 className={styles.togglePass}
                 onClick={() => setShowPass((p) => !p)}
-                aria-label={
-                  showPass
-                    ? 'Hide password'
-                    : 'Show password'
-                }
+                aria-label={showPass ? "Hide password" : "Show password"}
               >
                 {showPass ? (
                   <svg
@@ -227,32 +214,26 @@ export default function Login() {
             </div>
 
             {errors.password && (
-              <span className={styles.errorMsg}>
-                {errors.password}
-              </span>
+              <span className={styles.errorMsg}>{errors.password}</span>
             )}
           </div>
 
-          <button
-            type="submit"
-            className={styles.submitBtn}
-            disabled={loading}
-          >
+          {errors.auth && <div className={styles.authError}>{errors.auth}</div>}
+
+          <button type="submit" className={styles.submitBtn} disabled={loading}>
             {loading ? (
               <>
                 <span className={styles.spinner} />
                 Signing in…
               </>
             ) : (
-              'Sign In'
+              "Sign In"
             )}
           </button>
         </form>
 
-        <p className={styles.hint}>
-          Use any username and password to sign in.
-        </p>
+        <p className={styles.hint}>Authorized users only.</p>
       </div>
     </div>
-  )
+  );
 }
