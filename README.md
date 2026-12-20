@@ -1,4 +1,4 @@
-![Status](https://img.shields.io/badge/Status-Completed-brightgreen)
+![Status](https://img.shields.io/badge/Status-Completed-brightgreen) ![Category](https://img.shields.io/badge/Category-Project-blue)
 # Price Tracker
 
 A full-stack web application built to monitor product prices over time. Users can add products using product URLs, track historical price changes, visualize trends, and export product data for analysis.
